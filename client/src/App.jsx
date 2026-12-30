@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import axios from 'axios'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -6,6 +7,18 @@ import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
+  const [serverStatus, setServerStatus] = useState('아직 확인하지 않았어요.')
+
+  async function checkServer() {
+    setServerStatus('확인 중...')
+    
+    try {
+      const response = await axios.get('/api/health')
+      setServerStatus(response.data.status)
+    } catch {
+      setServerStatus('서버 상태를 확인할 수 없어요.')
+    }
+  }
 
   return (
     <>
@@ -17,9 +30,10 @@ function App() {
         </div>
         <div>
           <h1>Life Tracker</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <button type="button" onClick={checkServer}>
+            서버 상태 확인
+          </button>
+          <p role="status">서버 상태: {serverStatus}</p>
         </div>
         <button
           type="button"
